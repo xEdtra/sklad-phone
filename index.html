@@ -354,6 +354,13 @@ function togglePick(code) {
   if (view === 'pick') renderPick();
 }
 
+function focusSearch() {
+  const q = $('q');
+  q.focus();
+  q.select();
+  setTimeout(() => { q.focus(); q.select(); }, 50);
+}
+
 function renderSearch() {
   const q = $('q').value;
   const box = $('results');
@@ -394,7 +401,7 @@ function renderSearch() {
       add.disabled = !c2 && !v;
     };
     add.onclick = () => {
-      if (!inPick(p.c)) { if (!qty.value) return; pick.push({ c: p.c, q: qty.value, done: false }); savePick(); updateBadge(); renderSearch(); if (view === 'pick') renderPick(); }
+      if (!inPick(p.c)) { if (!qty.value) return; pick.push({ c: p.c, q: qty.value, done: false }); savePick(); updateBadge(); renderSearch(); if (view === 'pick') renderPick(); focusSearch(); }
       else togglePick(p.c);
     };
     top.append(names, qty, add);
@@ -432,7 +439,6 @@ function renderPick() {
     return { x, p, first, rest: ids.slice(1) };
   });
   rows.sort((a, b) => {
-    if (a.x.done !== b.x.done) return a.x.done ? 1 : -1;
     const ao = a.first ? a.first.o : 1e9, bo = b.first ? b.first.o : 1e9;
     return ao - bo || (a.p.c < b.p.c ? -1 : 1);
   });
@@ -445,12 +451,11 @@ function renderPick() {
   const list = el('div', 'list');
   let lastKey = null;
   for (const r of rows) {
-    const key = r.x.done ? 'done' : (r.first ? r.first.id : 'none');
+    const key = r.first ? r.first.id : 'none';
     if (key !== lastKey) {
       lastKey = key;
       const gh = el('div', 'group-h');
-      if (r.x.done) gh.append(el('div', 'hint', 'Уже собрано'));
-      else if (r.first) gh.append(placeNode(r.first, false));
+      if (r.first) gh.append(placeNode(r.first, false));
       else gh.append(el('div', 'noplace', 'Место не указано'));
       list.append(gh);
     }
@@ -461,7 +466,7 @@ function renderPick() {
     const names = el('div', 'names');
     names.append(el('div', 'code', r.p.c));
     if (r.p.m) names.append(el('div', 'model', r.p.m));
-    if (r.rest.length && !r.x.done) {
+    if (r.rest.length) {
       const more = el('div', 'more', 'ещё лежит: ');
       const w = el('span', 'places'); w.style.display = 'inline-flex'; w.style.margin = '4px 0 0';
       for (const id of r.rest) w.append(placeNode(locById.get(id), true));
