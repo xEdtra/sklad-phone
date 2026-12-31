@@ -465,7 +465,6 @@ function renderPick() {
     tick.onclick = () => { r.x.done = !r.x.done; savePick(); renderPick(); };
     const names = el('div', 'names');
     names.append(el('div', 'code', r.p.c));
-    if (r.p.m) names.append(el('div', 'model', r.p.m));
     if (r.rest.length) {
       const more = el('div', 'more', 'ещё лежит: ');
       const w = el('span', 'places'); w.style.display = 'inline-flex'; w.style.margin = '4px 0 0';
